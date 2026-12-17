@@ -1,0 +1,8 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: industrial-visit-templates
+  description: Software templates for industrial visit / platform demos
+spec:
+  targets:
+    - ./templates/express-service-demo/template.yaml

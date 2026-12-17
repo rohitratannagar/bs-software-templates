@@ -1,0 +1,63 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description | dump }}
+  tags:
+    - express
+    - typescript
+    - nodejs
+{% if values.enableCi %}
+    - ci
+{% endif %}
+{% if values.enableCd %}
+    - cd
+{% endif %}
+  annotations:
+    github.com/project-slug: ${{ values.destination.owner }}/${{ values.destination.repo }}
+{% if values.enableTechDocs %}
+    backstage.io/techdocs-ref: dir:.
+{% endif %}
+{% if values.enableCd %}
+    demo.backstage.io/environment: ${{ values.deployEnvironment }}
+{% endif %}
+  links:
+    - url: https://github.com/${{ values.destination.owner }}/${{ values.destination.repo }}
+      title: GitHub Repository
+      icon: github
+{% if values.enableCi or values.enableCd %}
+    - url: https://github.com/${{ values.destination.owner }}/${{ values.destination.repo }}/actions
+      title: CI/CD Pipelines
+      icon: github
+{% endif %}
+spec:
+  type: service
+  lifecycle: ${{ values.lifecycle }}
+  owner: ${{ values.owner }}
+{% if values.system %}
+  system: ${{ values.system }}
+{% endif %}
+{% if values.enableOpenApi %}
+  providesApis:
+    - ${{ values.name }}-api
+{% endif %}
+{% if values.enableOpenApi %}
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: ${{ values.name }}-api
+  description: OpenAPI definition for ${{ values.name }}
+  tags:
+    - openapi
+    - rest
+spec:
+  type: openapi
+  lifecycle: ${{ values.lifecycle }}
+  owner: ${{ values.owner }}
+{% if values.system %}
+  system: ${{ values.system }}
+{% endif %}
+  definition:
+    $text: ./openapi.yaml
+{% endif %}

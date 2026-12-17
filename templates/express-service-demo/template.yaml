@@ -1,0 +1,225 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: express-service-demo
+  title: Express TypeScript Service
+  description: |
+    Production-ready Express service with Software Catalog metadata, TechDocs,
+    OpenAPI, Docker, and GitHub Actions CI/CD — ideal for platform demos.
+  tags:
+    - recommended
+    - express
+    - nodejs
+    - typescript
+    - techdocs
+    - cicd
+  links:
+    - title: Demo walkthrough
+      url: https://backstage.io/docs/features/software-templates/
+      icon: docs
+spec:
+  owner: group:default/team-a
+  type: service
+
+  parameters:
+    - title: Service details
+      required:
+        - name
+        - description
+        - owner
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Unique component name (also used as the npm package name)
+          ui:field: EntityNamePicker
+          ui:autofocus: true
+        description:
+          title: Description
+          type: string
+          description: Short summary shown in the Software Catalog
+          default: An Express TypeScript microservice created from the Backstage template
+        owner:
+          title: Owner
+          type: string
+          description: Team or user that owns this service
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: [Group, User]
+        system:
+          title: System
+          type: string
+          description: System this service belongs to (try student-services for the workshop demo)
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: [System]
+          default: system:default/student-services
+        lifecycle:
+          title: Lifecycle
+          type: string
+          default: experimental
+          enum:
+            - experimental
+            - production
+            - deprecated
+        port:
+          title: Service port
+          type: integer
+          default: 3000
+          minimum: 1
+          maximum: 65535
+          description: HTTP port the Express app listens on
+
+    - title: Platform options
+      properties:
+        enableTechDocs:
+          title: Include TechDocs
+          type: boolean
+          default: true
+          description: Scaffold MkDocs documentation and wire TechDocs annotations
+        enableOpenApi:
+          title: Include OpenAPI catalog API
+          type: boolean
+          default: true
+          description: Register an OpenAPI entity linked from the component
+        enableCi:
+          title: Include CI pipeline
+          type: boolean
+          default: true
+          description: Add a GitHub Actions workflow for typecheck, test, and build
+        enableCd:
+          title: Include CD pipeline
+          type: boolean
+          default: true
+          description: Add a GitHub Actions workflow that builds and pushes a Docker image
+        nodeVersion:
+          title: Node.js version
+          type: string
+          default: '20'
+          enum:
+            - '18'
+            - '20'
+            - '22'
+
+    - title: Continuous delivery
+      when: ${{ parameters.enableCd }}
+      required:
+        - deployEnvironment
+      properties:
+        deployEnvironment:
+          title: Target environment
+          type: string
+          default: staging
+          enum:
+            - staging
+            - production
+          description: Environment label used in CD workflow and catalog metadata
+        containerRegistry:
+          title: Container registry
+          type: string
+          default: ghcr.io
+          enum:
+            - ghcr.io
+            - docker.io
+          description: Registry where the CD pipeline publishes images
+
+    - title: Repository location
+      required:
+        - repoUrl
+      properties:
+        repoUrl:
+          title: Repository
+          type: string
+          description: Pick owner + a NEW repo name. The repo does not need to exist; publish:github will create it.
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+        repoVisibility:
+          title: Repository visibility
+          type: string
+          default: public
+          enum:
+            - private
+            - public
+
+  steps:
+    - id: fetch-base
+      name: Fetch Express skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          system: ${{ parameters.system }}
+          lifecycle: ${{ parameters.lifecycle }}
+          port: ${{ parameters.port }}
+          enableTechDocs: ${{ parameters.enableTechDocs }}
+          enableOpenApi: ${{ parameters.enableOpenApi }}
+          enableCi: ${{ parameters.enableCi }}
+          enableCd: ${{ parameters.enableCd }}
+          nodeVersion: ${{ parameters.nodeVersion }}
+          deployEnvironment: ${{ parameters.deployEnvironment | default('staging') }}
+          containerRegistry: ${{ parameters.containerRegistry | default('ghcr.io') }}
+          destination: ${{ parameters.repoUrl | parseRepoUrl }}
+
+    # Uses integrations.github.token from app-config (creates the repo if missing).
+    # Commit author is set from the chosen GitHub owner so it links to that user, not "Scaffolder".
+    - id: publish
+      name: Publish to GitHub
+      action: publish:github
+      input:
+        description: ${{ parameters.description }}
+        repoUrl: ${{ parameters.repoUrl }}
+        defaultBranch: main
+        repoVisibility: ${{ parameters.repoVisibility }}
+        gitAuthorName: ${{ (parameters.repoUrl | parseRepoUrl).owner }}
+        gitAuthorEmail: ${{ (parameters.repoUrl | parseRepoUrl).owner }}@users.noreply.github.com
+        topics:
+          - backstage
+          - express
+          - typescript
+          - microservice
+
+    - id: register
+      name: Register in Software Catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: '/catalog-info.yaml'
+
+    - id: notify
+      name: Notify owner
+      action: notification:send
+      input:
+        recipients: entity
+        entityRefs:
+          - ${{ parameters.owner }}
+        title: 'Service scaffolded: ${{ parameters.name }}'
+        info: '${{ parameters.name }} was created with catalog, TechDocs, and CI/CD wiring.'
+        link: ${{ steps['publish'].output.remoteUrl }}
+        severity: normal
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps['publish'].output.remoteUrl }}
+      - title: Open in catalog
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}
+      - title: Actions
+        url: ${{ steps['publish'].output.remoteUrl }}/actions
+    text:
+      - title: What was created
+        content: |
+          **${{ parameters.name }}** is ready.
+
+          - Software Catalog entity registered
+          - TechDocs: ${{ parameters.enableTechDocs }}
+          - OpenAPI API entity: ${{ parameters.enableOpenApi }}
+          - CI pipeline: ${{ parameters.enableCi }}
+          - CD pipeline: ${{ parameters.enableCd }}

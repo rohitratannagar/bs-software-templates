@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: ${{ values.name }} API
+  description: ${{ values.description }}
+  version: 1.0.0
+servers:
+  - url: http://localhost:${{ values.port }}
+    description: Local development
+paths:
+  /health:
+    get:
+      summary: Liveness probe
+      operationId: getHealth
+      tags:
+        - health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - service
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  service:
+                    type: string
+                    example: ${{ values.name }}
+                  uptimeSeconds:
+                    type: number
+  /api/v1/hello:
+    get:
+      summary: Sample greeting endpoint
+      operationId: getHello
+      tags:
+        - hello
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            default: world
+      responses:
+        '200':
+          description: Greeting response
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - message
+                properties:
+                  message:
+                    type: string
+                    example: Hello, world!
