@@ -35,3 +35,5 @@ The service listens on port **${{ values.port }}** by default.
 {% if values.enableTechDocs %}- **TechDocs** — this documentation site, built with MkDocs{% endif %}
 {% if values.enableCi %}- **CI** — `.github/workflows/ci.yml` runs lint, typecheck, tests, and build{% endif %}
 {% if values.enableCd %}- **CD** — `.github/workflows/cd.yml` builds and pushes a container image to `${{ values.containerRegistry }}` for `${{ values.deployEnvironment }}`{% endif %}
+{% if values.enableKubernetes %}- **Kubernetes / Topology** — `backstage.io/kubernetes-id` + sample manifests in `deploy/k8s/`{% endif %}
+

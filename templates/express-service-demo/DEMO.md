@@ -46,6 +46,7 @@ In the new GitHub repository, open:
 1. `catalog-info.yaml` — Component + API for the Software Catalog  
 2. `docs/` + `mkdocs.yml` — TechDocs source  
 3. `openapi.yaml` — API contract  
+3b. `catalog-info.yaml` annotation `backstage.io/kubernetes-id` + `deploy/k8s/` labels — Kubernetes/Topology join key  
 4. `.github/workflows/ci.yml` — continuous integration  
 5. `.github/workflows/cd.yml` — continuous delivery (image build/push + deploy stub)  
 6. `Dockerfile` — container packaging  

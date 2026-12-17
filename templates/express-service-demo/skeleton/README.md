@@ -11,6 +11,7 @@ Scaffolded with the Backstage **Express TypeScript Service** template.
 {% if values.enableTechDocs %}- TechDocs (`mkdocs.yml` + `docs/`){% endif %}
 {% if values.enableCi %}- GitHub Actions CI (lint / typecheck / test / build){% endif %}
 {% if values.enableCd %}- GitHub Actions CD (Docker build + push to `${{ values.containerRegistry }}`){% endif %}
+{% if values.enableKubernetes %}- Kubernetes / Topology annotations + sample manifests in `deploy/k8s/`{% endif %}
 - Multi-stage Dockerfile with healthcheck
 
 ## Getting started

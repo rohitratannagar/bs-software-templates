@@ -94,6 +94,13 @@ spec:
           type: boolean
           default: true
           description: Add a GitHub Actions workflow that builds and pushes a Docker image
+        enableKubernetes:
+          title: Wire Kubernetes / Topology annotations
+          type: boolean
+          default: true
+          description: >
+            Add backstage.io/kubernetes-id to catalog-info and sample deploy/k8s
+            manifests with matching labels (not applied to the cluster automatically)
         nodeVersion:
           title: Node.js version
           type: string
@@ -102,6 +109,20 @@ spec:
             - '18'
             - '20'
             - '22'
+
+
+    - title: Kubernetes options
+      when: ${{ parameters.enableKubernetes }}
+      required:
+        - kubernetesNamespace
+      properties:
+        kubernetesNamespace:
+          title: Kubernetes namespace
+          type: string
+          default: demo
+          description: >
+            Namespace used in sample manifests and the kubernetes-namespace
+            catalog annotation (use a sandbox/demo namespace, not production)
 
     - title: Continuous delivery
       when: ${{ parameters.enableCd }}
@@ -137,6 +158,9 @@ spec:
           ui:options:
             allowedHosts:
               - github.com
+            # Without this (or requestUserCredentials OAuth), Owner is free text with no suggestions.
+            allowedOwners:
+              - rohitratannagar
         repoVisibility:
           title: Repository visibility
           type: string
@@ -162,6 +186,8 @@ spec:
           enableOpenApi: ${{ parameters.enableOpenApi }}
           enableCi: ${{ parameters.enableCi }}
           enableCd: ${{ parameters.enableCd }}
+          enableKubernetes: ${{ parameters.enableKubernetes }}
+          kubernetesNamespace: ${{ parameters.kubernetesNamespace | default('demo') }}
           nodeVersion: ${{ parameters.nodeVersion }}
           deployEnvironment: ${{ parameters.deployEnvironment | default('staging') }}
           containerRegistry: ${{ parameters.containerRegistry | default('ghcr.io') }}

@@ -1,0 +1,10 @@
+{% if values.enableKubernetes %}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${{ values.kubernetesNamespace }}
+  labels:
+    app.kubernetes.io/part-of: ${{ values.name }}
+{% else %}
+# Kubernetes scaffolding was disabled when ${{ values.name }} was created.
+{% endif %}

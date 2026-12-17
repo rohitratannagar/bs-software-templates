@@ -13,6 +13,9 @@ metadata:
 {% if values.enableCd %}
     - cd
 {% endif %}
+{% if values.enableKubernetes %}
+    - kubernetes
+{% endif %}
   annotations:
     github.com/project-slug: ${{ values.destination.owner }}/${{ values.destination.repo }}
 {% if values.enableTechDocs %}
@@ -20,6 +23,10 @@ metadata:
 {% endif %}
 {% if values.enableCd %}
     demo.backstage.io/environment: ${{ values.deployEnvironment }}
+{% endif %}
+{% if values.enableKubernetes %}
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/kubernetes-namespace: ${{ values.kubernetesNamespace }}
 {% endif %}
   links:
     - url: https://github.com/${{ values.destination.owner }}/${{ values.destination.repo }}

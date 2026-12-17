@@ -7,6 +7,7 @@ nav:
   - Architecture: architecture.md
   - API: api.md
   - CI/CD: ci-cd.md
+  - Kubernetes: kubernetes.md
 
 plugins:
   - techdocs-core
